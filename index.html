@@ -1,0 +1,465 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Enterprise AI Duty Scheduler V4</title>
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+    <div class="app-container">
+        <!-- Sidebar Navigation -->
+        <aside class="sidebar">
+            <div class="sidebar-header">
+                <div class="logo">
+                    <span class="logo-icon">🕐</span>
+                    <span class="logo-text">EADS V4</span>
+                </div>
+            </div>
+            <nav class="sidebar-nav">
+                <button class="nav-item active" data-section="dashboard">
+                    <span class="nav-icon">📊</span>
+                    <span class="nav-text">Dashboard</span>
+                </button>
+                <button class="nav-item" data-section="schedule">
+                    <span class="nav-icon">📅</span>
+                    <span class="nav-text">Schedule</span>
+                </button>
+                <button class="nav-item" data-section="employees">
+                    <span class="nav-icon">👥</span>
+                    <span class="nav-text">Employees</span>
+                </button>
+                <button class="nav-item" data-section="leaves">
+                    <span class="nav-icon">🏖️</span>
+                    <span class="nav-text">Leaves</span>
+                </button>
+                <button class="nav-item" data-section="requests">
+                    <span class="nav-icon">📝</span>
+                    <span class="nav-text">Requests</span>
+                </button>
+                <button class="nav-item" data-section="settings">
+                    <span class="nav-icon">⚙️</span>
+                    <span class="nav-text">Settings</span>
+                </button>
+            </nav>
+            <div class="sidebar-footer">
+                <button id="themeToggle" class="btn-icon" title="Toggle dark mode">
+                    <span class="theme-icon">🌙</span>
+                </button>
+            </div>
+        </aside>
+
+        <!-- Main Content -->
+        <main class="main-content">
+            <!-- Top Bar -->
+            <div class="top-bar">
+                <div class="top-bar-left">
+                    <h1 id="pageTitle">Dashboard</h1>
+                </div>
+                <div class="top-bar-right">
+                    <button id="generateBtn" class="btn btn-primary" title="Generate new schedule">
+                        <span class="btn-icon">⚡</span>
+                        <span class="btn-text">Generate</span>
+                    </button>
+                    <button id="editModeBtn" class="btn btn-secondary" title="Enable edit mode">
+                        <span class="btn-icon">✏️</span>
+                        <span class="btn-text">Edit</span>
+                    </button>
+                    <button id="exportBtn" class="btn btn-secondary" title="Export schedule">
+                        <span class="btn-icon">💾</span>
+                        <span class="btn-text">Export</span>
+                    </button>
+                    <button id="settingsMenuBtn" class="btn-icon" title="More options">
+                        <span>⋮</span>
+                    </button>
+                </div>
+            </div>
+
+            <!-- Settings Dropdown Menu -->
+            <div id="settingsMenu" class="dropdown-menu" style="display: none;">
+                <button id="backupBtn" class="dropdown-item">💾 Backup Data</button>
+                <button id="restoreBtn" class="dropdown-item">📂 Restore Data</button>
+                <button id="printBtn" class="dropdown-item">🖨️ Print Schedule</button>
+                <button id="resetBtn" class="dropdown-item danger">🔄 Reset All Data</button>
+            </div>
+
+            <!-- Sections Container -->
+            <div class="sections-container">
+
+                <!-- Dashboard Section -->
+                <section id="dashboard-section" class="section active">
+                    <div class="dashboard-grid">
+                        <!-- KPI Cards -->
+                        <div class="kpi-card">
+                            <div class="kpi-label">Fairness Score</div>
+                            <div class="kpi-value" id="fairnessScoreKPI">--</div>
+                            <div class="kpi-unit">%</div>
+                        </div>
+                        <div class="kpi-card">
+                            <div class="kpi-label">Coverage Level</div>
+                            <div class="kpi-value" id="coverageKPI">--</div>
+                            <div class="kpi-unit">%</div>
+                        </div>
+                        <div class="kpi-card">
+                            <div class="kpi-label">Fatigue Index</div>
+                            <div class="kpi-value" id="fatigueKPI">--</div>
+                            <div class="kpi-unit">%</div>
+                        </div>
+                        <div class="kpi-card">
+                            <div class="kpi-label">Night Balance</div>
+                            <div class="kpi-value" id="nightBalanceKPI">--</div>
+                            <div class="kpi-unit">%</div>
+                        </div>
+
+                        <!-- Charts -->
+                        <div class="chart-card">
+                            <h3>Shift Distribution</h3>
+                            <div id="shiftChart" class="chart-container"></div>
+                        </div>
+                        <div class="chart-card">
+                            <h3>Employee Workload</h3>
+                            <div id="workloadChart" class="chart-container"></div>
+                        </div>
+                        <div class="chart-card">
+                            <h3>Weekend Distribution</h3>
+                            <div id="weekendChart" class="chart-container"></div>
+                        </div>
+                        <div class="chart-card">
+                            <h3>Fairness by Shift</h3>
+                            <div id="fairnessChart" class="chart-container"></div>
+                        </div>
+
+                        <!-- Warnings & Recommendations -->
+                        <div class="alerts-card">
+                            <h3>⚠️ Warnings & Issues</h3>
+                            <div id="warningsList" class="alerts-list"></div>
+                        </div>
+                        <div class="alerts-card">
+                            <h3>✨ AI Recommendations</h3>
+                            <div id="recommendationsList" class="alerts-list"></div>
+                        </div>
+
+                        <!-- Employee Statistics -->
+                        <div class="stats-card wide">
+                            <h3>Employee Statistics</h3>
+                            <div id="employeeStats" class="stats-table"></div>
+                        </div>
+                    </div>
+                </section>
+
+                <!-- Schedule Section -->
+                <section id="schedule-section" class="section">
+                    <div class="schedule-controls">
+                        <div class="month-selector">
+                            <button id="prevMonthBtn" class="btn-nav">◀</button>
+                            <input type="month" id="monthInput" />
+                            <button id="nextMonthBtn" class="btn-nav">▶</button>
+                        </div>
+                        <div class="schedule-status">
+                            <span id="scheduleStatusText" class="status-badge">No Schedule</span>
+                            <span id="generatedTimeText" class="generated-time"></span>
+                        </div>
+                    </div>
+
+                    <div class="schedule-wrapper">
+                        <table id="scheduleTable" class="schedule-table">
+                            <thead>
+                                <tr id="scheduleHeaderRow">
+                                    <th class="employee-header">Employee</th>
+                                </tr>
+                            </thead>
+                            <tbody id="scheduleBody">
+                            </tbody>
+                        </table>
+                    </div>
+
+                    <div class="legend">
+                        <div class="legend-item"><span class="legend-box shift-m"></span>Morning</div>
+                        <div class="legend-item"><span class="legend-box shift-e"></span>Evening</div>
+                        <div class="legend-item"><span class="legend-box shift-n"></span>Night</div>
+                        <div class="legend-item"><span class="legend-box shift-off"></span>OFF</div>
+                        <div class="legend-item"><span class="legend-box shift-al"></span>Annual Leave</div>
+                        <div class="legend-item"><span class="legend-box shift-cl"></span>Casual Leave</div>
+                        <div class="legend-item"><span class="legend-box shift-locked"></span>Locked</div>
+                    </div>
+                </section>
+
+                <!-- Employees Section -->
+                <section id="employees-section" class="section">
+                    <div class="section-header">
+                        <h2>Employee Management</h2>
+                        <button id="addEmployeeBtn" class="btn btn-primary">+ Add Employee</button>
+                    </div>
+
+                    <div id="addEmployeeForm" class="form-panel" style="display: none;">
+                        <h3>Add New Employee</h3>
+                        <form id="employeeFormElement">
+                            <div class="form-group">
+                                <label>Name *</label>
+                                <input type="text" id="empName" placeholder="Full name" required>
+                            </div>
+                            <div class="form-group">
+                                <label>Employee ID *</label>
+                                <input type="text" id="empId" placeholder="Unique ID" required>
+                            </div>
+                            <div class="form-group">
+                                <label>Email</label>
+                                <input type="email" id="empEmail" placeholder="Email address">
+                            </div>
+                            <div class="form-group">
+                                <label>Phone</label>
+                                <input type="tel" id="empPhone" placeholder="Phone number">
+                            </div>
+                            <div class="form-group">
+                                <label>Designation</label>
+                                <select id="empDesignation">
+                                    <option value="Manager">Manager</option>
+                                    <option value="Senior">Senior</option>
+                                    <option value="Junior">Junior</option>
+                                </select>
+                            </div>
+                            <div class="form-actions">
+                                <button type="submit" class="btn btn-primary">Add Employee</button>
+                                <button type="button" id="cancelEmployeeForm" class="btn btn-secondary">Cancel</button>
+                            </div>
+                        </form>
+                    </div>
+
+                    <table id="employeesTable" class="data-table">
+                        <thead>
+                            <tr>
+                                <th>ID</th>
+                                <th>Name</th>
+                                <th>Email</th>
+                                <th>Phone</th>
+                                <th>Designation</th>
+                                <th>Status</th>
+                                <th>Actions</th>
+                            </tr>
+                        </thead>
+                        <tbody id="employeesTableBody">
+                        </tbody>
+                    </table>
+                </section>
+
+                <!-- Leaves Section -->
+                <section id="leaves-section" class="section">
+                    <div class="section-header">
+                        <h2>Leave Management</h2>
+                        <button id="addLeaveBtn" class="btn btn-primary">+ Request Leave</button>
+                    </div>
+
+                    <div id="addLeaveForm" class="form-panel" style="display: none;">
+                        <h3>Request Leave</h3>
+                        <form id="leaveFormElement">
+                            <div class="form-group">
+                                <label>Employee *</label>
+                                <select id="leaveEmployee" required>
+                                    <option value="">Select employee</option>
+                                </select>
+                            </div>
+                            <div class="form-group">
+                                <label>Leave Type *</label>
+                                <select id="leaveType" required>
+                                    <option value="AL">Annual Leave</option>
+                                    <option value="CL">Casual Leave</option>
+                                </select>
+                            </div>
+                            <div class="form-group">
+                                <label>Start Date *</label>
+                                <input type="date" id="leaveStartDate" required>
+                            </div>
+                            <div class="form-group">
+                                <label>End Date *</label>
+                                <input type="date" id="leaveEndDate" required>
+                            </div>
+                            <div class="form-group">
+                                <label>Reason</label>
+                                <textarea id="leaveReason" placeholder="Leave reason (optional)" rows="3"></textarea>
+                            </div>
+                            <div class="form-actions">
+                                <button type="submit" class="btn btn-primary">Request Leave</button>
+                                <button type="button" id="cancelLeaveForm" class="btn btn-secondary">Cancel</button>
+                            </div>
+                        </form>
+                    </div>
+
+                    <table id="leavesTable" class="data-table">
+                        <thead>
+                            <tr>
+                                <th>Employee</th>
+                                <th>Type</th>
+                                <th>Start Date</th>
+                                <th>End Date</th>
+                                <th>Days</th>
+                                <th>Status</th>
+                                <th>Actions</th>
+                            </tr>
+                        </thead>
+                        <tbody id="leavesTableBody">
+                        </tbody>
+                    </table>
+                </section>
+
+                <!-- Requests Section -->
+                <section id="requests-section" class="section">
+                    <div class="section-header">
+                        <h2>Employee Requests</h2>
+                        <button id="addRequestBtn" class="btn btn-primary">+ New Request</button>
+                    </div>
+
+                    <div id="addRequestForm" class="form-panel" style="display: none;">
+                        <h3>New Request</h3>
+                        <form id="requestFormElement">
+                            <div class="form-group">
+                                <label>Employee *</label>
+                                <select id="requestEmployee" required>
+                                    <option value="">Select employee</option>
+                                </select>
+                            </div>
+                            <div class="form-group">
+                                <label>Request Type *</label>
+                                <select id="requestType" required>
+                                    <option value="shift">Shift Change</option>
+                                    <option value="date">Date Swap</option>
+                                    <option value="weekend">Weekend Preference</option>
+                                    <option value="other">Other</option>
+                                </select>
+                            </div>
+                            <div class="form-group">
+                                <label>Date *</label>
+                                <input type="date" id="requestDate" required>
+                            </div>
+                            <div class="form-group">
+                                <label>Details *</label>
+                                <textarea id="requestDescription" placeholder="Request details" required rows="3"></textarea>
+                            </div>
+                            <div class="form-group">
+                                <label>Priority</label>
+                                <select id="requestPriority">
+                                    <option value="normal">Normal</option>
+                                    <option value="high">High</option>
+                                    <option value="urgent">Urgent</option>
+                                </select>
+                            </div>
+                            <div class="form-actions">
+                                <button type="submit" class="btn btn-primary">Submit Request</button>
+                                <button type="button" id="cancelRequestForm" class="btn btn-secondary">Cancel</button>
+                            </div>
+                        </form>
+                    </div>
+
+                    <table id="requestsTable" class="data-table">
+                        <thead>
+                            <tr>
+                                <th>Employee</th>
+                                <th>Type</th>
+                                <th>Date</th>
+                                <th>Priority</th>
+                                <th>Status</th>
+                                <th>Requested</th>
+                                <th>Actions</th>
+                            </tr>
+                        </thead>
+                        <tbody id="requestsTableBody">
+                        </tbody>
+                    </table>
+                </section>
+
+                <!-- Settings Section -->
+                <section id="settings-section" class="section">
+                    <div class="settings-grid">
+                        <div class="settings-card">
+                            <h3>Scheduling Rules</h3>
+                            <div class="setting-item">
+                                <label>Minimum Daily Coverage</label>
+                                <input type="number" id="minCoverage" min="1" value="3">
+                            </div>
+                            <div class="setting-item">
+                                <label>Maximum Consecutive Nights</label>
+                                <input type="number" id="maxConsecutiveNights" min="1" max="3" value="2">
+                            </div>
+                            <div class="setting-item">
+                                <label>Weekend Double OFF Frequency (weeks)</label>
+                                <input type="number" id="doubleWeekendFreq" min="1" max="4" value="2">
+                            </div>
+                        </div>
+
+                        <div class="settings-card">
+                            <h3>Data Management</h3>
+                            <button id="autoSaveToggle" class="btn btn-secondary">Auto-Save: ON</button>
+                            <button id="clearCacheBtn" class="btn btn-warning" style="margin-top: 8px;">Clear Cache</button>
+                        </div>
+
+                        <div class="settings-card">
+                            <h3>Scheduler Preferences</h3>
+                            <div class="setting-item">
+                                <label>Simulation Iterations</label>
+                                <input type="number" id="simIterations" min="100" max="5000" step="100" value="1000">
+                            </div>
+                            <div class="setting-item">
+                                <label>Fairness Weight</label>
+                                <input type="range" id="fairnessWeight" min="1" max="10" value="5">
+                                <span id="fairnessWeightDisplay">5</span>
+                            </div>
+                        </div>
+                    </div>
+                </section>
+
+            </div>
+        </main>
+    </div>
+
+    <!-- Modal for Edit Mode -->
+    <div id="editModeModal" class="modal" style="display: none;">
+        <div class="modal-content large">
+            <div class="modal-header">
+                <h2>Schedule Edit Mode</h2>
+                <button class="modal-close">&times;</button>
+            </div>
+            <div class="modal-body">
+                <div class="edit-toolbar">
+                    <button id="undoBtn" class="btn btn-secondary">↶ Undo</button>
+                    <button id="redoBtn" class="btn btn-secondary">��� Redo</button>
+                    <div class="separator"></div>
+                    <button id="lockEmployeeEditBtn" class="btn btn-warning">🔒 Lock Employee</button>
+                    <button id="lockDayEditBtn" class="btn btn-warning">🔒 Lock Day</button>
+                    <button id="unlockAllBtn" class="btn btn-secondary">🔓 Unlock All</button>
+                    <div class="separator"></div>
+                    <button id="autoRebalanceBtn" class="btn btn-primary">⚡ Auto Rebalance</button>
+                </div>
+                <div id="editTableContainer" class="edit-schedule-wrapper">
+                </div>
+                <div class="modal-footer">
+                    <button id="saveEditsBtn" class="btn btn-primary">💾 Save Changes</button>
+                    <button id="discardEditsBtn" class="btn btn-danger">✕ Discard</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Modal for Confirmations -->
+    <div id="confirmModal" class="modal" style="display: none;">
+        <div class="modal-content small">
+            <div class="modal-header">
+                <h2 id="confirmTitle">Confirm Action</h2>
+            </div>
+            <div class="modal-body">
+                <p id="confirmMessage"></p>
+            </div>
+            <div class="modal-footer">
+                <button id="confirmYes" class="btn btn-primary">Yes</button>
+                <button id="confirmNo" class="btn btn-secondary">Cancel</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- File Input for Restore -->
+    <input type="file" id="restoreFileInput" accept=".json" style="display: none;">
+
+    <!-- Toast Notification -->
+    <div id="toast" class="toast"></div>
+
+    <script src="script.js"></script>
+</body>
+</html>
